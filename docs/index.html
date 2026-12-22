@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ef">
+  <meta name="description" content="Cartelas anuais de economia: uma bolinha por dia, no seu ritmo.">
+  <title>Desafio das Bolinhas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./config.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">●</div>
+      <div>
+        <p class="eyebrow">UM DIA DE CADA VEZ</p>
+        <h1>Desafio das Bolinhas</h1>
+        <p class="brand-subtitle">Pequenas escolhas todos os dias. Uma grande conquista no fim do ano.</p>
+      </div>
+    </header>
+
+    <section id="loginScreen" class="panel auth-panel">
+      <div class="section-heading">
+        <p class="eyebrow">SEU ESPAÇO DE ECONOMIA</p>
+        <h2>Entre no seu desafio</h2>
+        <p class="muted">Acesse sua cartela de qualquer lugar. No desafio em casal, os dois acompanham o mesmo progresso.</p>
+      </div>
+      <form id="loginForm" class="form-stack">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@email.com" required>
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Sua senha" minlength="6" required>
+        <button id="loginButton" class="button primary" type="submit">Entrar</button>
+      </form>
+      <div class="auth-divider"><span>ou</span></div>
+      <button id="signupButton" class="button secondary full" type="button">Criar minha conta</button>
+      <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="setupScreen" class="panel" hidden>
+      <div class="section-heading">
+        <p class="eyebrow">VAMOS MONTAR SUA CARTELA</p>
+        <h2>Escolha seu desafio</h2>
+        <p class="muted">O sistema cria uma cartela anual com 365 bolinhas (366 em ano bissexto). Cada bolinha recebe um valor e o total fecha exatamente a meta escolhida.</p>
+      </div>
+
+      <div id="inviteDetected" class="invite-detected" hidden></div>
+
+      <form id="createRoomForm" class="subpanel form-stack">
+        <span class="step-number">01</span>
+        <h3>Criar um desafio</h3>
+        <label for="challengeMode">Modalidade</label>
+        <select id="challengeMode" required>
+          <option value="individual">Individual — uma cartela</option>
+          <option value="couple" selected>Em casal — duas cartelas compartilhadas</option>
+        </select>
+
+        <label for="targetTotal">Meta total (R$)</label>
+        <input id="targetTotal" type="number" min="730" max="7300" step="1" value="5000" required>
+        <p id="targetHint" class="field-hint">No desafio em casal, a meta será dividida igualmente: R$ 2.500 para cada cartela.</p>
+
+        <label for="challengeYear">Ano do desafio</label>
+        <select id="challengeYear" required></select>
+
+        <label for="newRoomName">Nome do desafio</label>
+        <input id="newRoomName" type="text" maxlength="60" placeholder="Ex.: Nossa viagem de 2027" required>
+
+        <label for="creatorName">Seu nome</label>
+        <input id="creatorName" type="text" maxlength="40" placeholder="Como aparecerá na cartela" required>
+
+        <div class="preview-summary" id="creationPreview"></div>
+        <button id="createRoomButton" class="button primary" type="submit">Gerar minha cartela</button>
+      </form>
+
+      <form id="joinRoomForm" class="subpanel form-stack join-panel" hidden>
+        <span class="step-number">02</span>
+        <h3>Entrar em um desafio de casal</h3>
+        <p class="muted small">Você recebeu um convite. Crie sua conta ou entre nela e informe seu nome para abrir a segunda cartela.</p>
+        <label for="inviteToken">Convite</label>
+        <input id="inviteToken" type="text" placeholder="O convite recebido" required>
+        <label for="partnerName">Seu nome</label>
+        <input id="partnerName" type="text" maxlength="40" placeholder="Como aparecerá na cartela" required>
+        <button id="joinRoomButton" class="button secondary" type="submit">Entrar no desafio</button>
+      </form>
+      <p id="setupMessage" class="message" role="status" aria-live="polite"></p>
+      <button id="setupLogoutButton" class="text-button" type="button">Sair da conta</button>
+    </section>
+
+    <section id="dashboardScreen" hidden>
+      <div class="dashboard-top">
+        <div>
+          <p class="eyebrow">DESAFIO <span id="roomCode">---</span> · <span id="challengeYearLabel"></span></p>
+          <h2 id="roomName">Minha cartela</h2>
+          <p class="muted">Olá, <strong id="accountName">Participante</strong>!</p>
+        </div>
+        <button id="logoutButton" class="button ghost" type="button">Sair</button>
+      </div>
+
+      <section class="panel goal-panel">
+        <div class="goal-heading">
+          <div>
+            <p class="eyebrow" id="goalEyebrow">META DO DESAFIO</p>
+            <div class="goal-value" id="jointTotal">R$ 0,00</div>
+          </div>
+          <div class="goal-chip" id="jointPercent">0%</div>
+        </div>
+        <div class="goal-row"><span id="goalTargetLabel">Meta total</span><strong id="remainingValue">Faltam R$ 0,00</strong></div>
+        <div class="progress-track"><span id="jointProgress"></span></div>
+        <p class="muted small" id="goalFootnote"></p>
+      </section>
+
+      <div id="invitePanel" class="panel invite-panel" hidden>
+        <div>
+          <p class="eyebrow">CONVIDE A OUTRA PESSOA</p>
+          <h3>Sua segunda cartela está esperando!</h3>
+          <p class="muted small">Compartilhe este link somente com quem participará do desafio. O número da sala identifica o espaço; o convite é que autoriza a entrada.</p>
+        </div>
+        <input id="inviteLink" type="text" readonly aria-label="Link de convite">
+        <button id="copyInviteButton" class="button secondary full" type="button">Copiar convite</button>
+      </div>
+
+      <section class="participant-section">
+        <div class="section-title-row">
+          <div><p class="eyebrow">ACOMPANHE A EVOLUÇÃO</p><h3 id="cardsHeading">Cartela anual</h3></div>
+          <span id="participantCount" class="count-pill">1 participante</span>
+        </div>
+        <div id="memberSummaries" class="member-grid"></div>
+      </section>
+
+      <section class="panel cards-panel">
+        <div class="section-title-row card-section-heading">
+          <div><p class="eyebrow">SUA CARTELA ANUAL</p><h3>Toque para marcar sua conquista</h3></div>
+          <span class="mine-pill" id="dailyStatus">Uma bolinha por dia</span>
+        </div>
+        <p class="muted small helper-text">Escolha uma bolinha com o mesmo valor que você guardou hoje. Cada participante pode marcar uma por dia. A outra pessoa verá a atualização pela internet.</p>
+        <div class="legend" aria-label="Valores das bolinhas">
+          <span><i class="legend-dot value-1"></i> R$ 1</span>
+          <span><i class="legend-dot value-2"></i> R$ 2</span>
+          <span><i class="legend-dot value-5"></i> R$ 5</span>
+          <span><i class="legend-dot value-10"></i> R$ 10</span>
+        </div>
+        <div id="annualCards" class="annual-cards"></div>
+      </section>
+
+      <section class="panel history-panel">
+        <p class="eyebrow">PEQUENAS CONQUISTAS</p>
+        <h3>Histórico recente</h3>
+        <div id="historyList" class="history-list"></div>
+      </section>
+      <p id="appMessage" class="message app-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer class="footer">Cada bolinha marcada é um passo mais perto da sua conquista. ♡</footer>
+  </main>
+</body>
+</html>
